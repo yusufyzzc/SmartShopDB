@@ -1,0 +1,1 @@
+# SmartShopDB Application Package

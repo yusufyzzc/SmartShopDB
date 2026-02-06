@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} - SmartShopDB{% endblock %}
+{% block page_title %}Order Details{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="/orders" class="text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Back to Orders
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+    <!-- Order Header -->
+    <div class="flex justify-between items-start mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">{{ order.order_number }}</h2>
+            <p class="text-sm text-gray-500 mt-1">Created on {{ order.order_date.strftime('%B %d, %Y at %H:%M') }}</p>
+        </div>
+        <button onclick="confirmDelete()" 
+            class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors">
+            Delete Order
+        </button>
+    </div>
+
+    <!-- Order Info Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-gray-50 p-4 rounded-lg">
+            <p class="text-sm text-gray-600 mb-1">Customer</p>
+            <p class="font-semibold text-gray-900">{{ order.customer.full_name }}</p>
+            <p class="text-sm text-gray-500">{{ order.customer.email }}</p>
+            {% if order.customer.phone %}
+            <p class="text-sm text-gray-500">{{ order.customer.phone }}</p>
+            {% endif %}
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-lg">
+            <p class="text-sm text-gray-600 mb-1">Status</p>
+            <form id="statusForm" onsubmit="updateStatus(event)" class="flex items-center space-x-2">
+                <select id="orderStatus" name="status" 
+                    class="flex-1 shadow border rounded py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                    <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" 
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded transition-colors">
+                    Update
+                </button>
+            </form>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-lg">
+            <p class="text-sm text-gray-600 mb-1">Total Amount</p>
+            <p class="text-2xl font-bold text-gray-900">${{ "%.2f"|format(order.total_amount) }}</p>
+            <p class="text-sm text-gray-500">{{ order.order_items|length }} item(s)</p>
+        </div>
+    </div>
+
+    <!-- Order Items Table -->
+    <div class="mt-8">
+        <h3 class="text-xl font-semibold text-gray-900 mb-4">Order Items</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for item in order.order_items %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ item.product.name }}</div>
+                            <div class="text-sm text-gray-500">{{ item.product.category }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ item.product.sku }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-900">
+                            {{ item.quantity }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-900">
+                            ${{ "%.2f"|format(item.unit_price) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium text-gray-900">
+                            ${{ "%.2f"|format(item.subtotal) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="bg-gray-50">
+                    <tr>
+                        <td colspan="4" class="px-6 py-4 text-right text-sm font-semibold text-gray-900">
+                            Total:
+                        </td>
+                        <td class="px-6 py-4 text-right text-lg font-bold text-gray-900">
+                            ${{ "%.2f"|format(order.total_amount) }}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="mt-8 pt-6 border-t border-gray-200">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
+            <div>
+                <span class="font-semibold">Order ID:</span> {{ order.id }}
+            </div>
+            <div>
+                <span class="font-semibold">Last Updated:</span> {{ order.updated_at.strftime('%Y-%m-%d %H:%M') }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium leading-6 text-gray-900 mt-5">Delete Order</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500">
+                    Are you sure you want to delete order <strong>{{ order.order_number }}</strong>? 
+                    This action cannot be undone. Product stock will be restored.
+                </p>
+            </div>
+            <div class="items-center px-4 py-3">
+                <button onclick="deleteOrder()" 
+                    class="px-4 py-2 bg-red-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+                    Delete
+                </button>
+                <button onclick="closeDeleteModal()" 
+                    class="mt-3 px-4 py-2 bg-white text-gray-800 text-base font-medium rounded-md w-full shadow-sm border hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function updateStatus(event) {
+        event.preventDefault();
+        
+        const status = document.getElementById('orderStatus').value;
+        
+        try {
+            const response = await fetch('/api/orders/{{ order.id }}', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: status })
+            });
+            
+            if (response.ok) {
+                // Show success message
+                alert('Order status updated successfully!');
+                window.location.reload();
+            } else {
+                const error = await response.json();
+                alert('Error: ' + (error.detail || 'Failed to update order status'));
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    }
+    
+    function confirmDelete() {
+        document.getElementById('deleteModal').classList.remove('hidden');
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+    }
+    
+    async function deleteOrder() {
+        try {
+            const response = await fetch('/api/orders/{{ order.id }}', {
+                method: 'DELETE'
+            });
+            
+            if (response.ok || response.status === 204) {
+                // Redirect to orders page after successful deletion
+                window.location.href = '/orders';
+            } else {
+                const error = await response.json();
+                alert('Error: ' + (error.detail || 'Failed to delete order'));
+                closeDeleteModal();
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+            closeDeleteModal();
+        }
+    }
+</script>
+{% endblock %}
