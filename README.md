@@ -1,6 +1,6 @@
 # SmartShopDB - Online Shop Admin Dashboard
 
-A production-ready admin dashboard for managing an online shop, built with FastAPI, PostgreSQL, and modern web technologies. This project demonstrates advanced database concepts including views, functions, triggers, and complex SQL queries.
+A admin dashboard for managing an online shop, built with FastAPI, PostgreSQL and web technologies.
 
 ## Project Overview
 
