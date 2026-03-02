@@ -17,7 +17,7 @@ SmartShopDB is a full-stack web application designed for Database II coursework,
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/yusufyzzc/SmartShopDB
 cd SmartShopDB
 ```
 
@@ -58,7 +58,7 @@ Open your browser to: **http://localhost:8000**
 
 Default credentials: Admin User (no authentication required for demo)
 
----
+-----
 
 ## Manual Setup
 
@@ -134,6 +134,3 @@ Visit: **http://localhost:8000**
 5. **payments**: Payment records
 
 
-## Author
-
-Created for Database II Final Project - 2026
