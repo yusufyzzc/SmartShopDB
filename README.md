@@ -58,7 +58,7 @@ Open your browser to: **http://localhost:8000**
 
 Default credentials: Admin User (no authentication required for demo)
 
------
+
 
 ## Manual Setup
 
